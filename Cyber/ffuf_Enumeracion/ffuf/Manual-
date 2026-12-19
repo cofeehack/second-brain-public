@@ -1,0 +1,119 @@
+# FFUF - Manual de Referencia (v2.1.0-dev)
+
+## OPCIONES HTTP
+
+| Flag | Explicación |
+|------|-------------|
+| `-H "Name: Value"` | Añade cabeceras HTTP personalizadas a la petición |
+| `-X` | Cambia el método HTTP (GET, POST, PUT, etc.) |
+| `-b "NAME1=VALUE1; NAME2=VALUE2"` | Envía cookies en la petición |
+| `-cc` | Certificado de cliente para autenticación (requiere -ck) |
+| `-ck` | Clave del certificado de cliente (requiere -cc) |
+| `-d` | Datos para enviar en el cuerpo de la petición (POST) |
+| `-http2` | Usa protocolo HTTP/2 en lugar de HTTP/1.1 |
+| `-ignore-body` | No descarga el cuerpo de la respuesta (ahorra ancho de banda) |
+| `-r` | Sigue redirecciones automáticamente |
+| `-raw` | No codifica la URL (útil para paths ya codificados) |
+| `-recursion` | Escanea directorios encontrados de forma recursiva |
+| `-recursion-depth` | Límite de profundidad al escanear recursivamente |
+| `-recursion-strategy` | Cómo maneja la recursión: "default" (redirección) o "greedy" (todo) |
+| `-replay-proxy` | Reenvía los resultados encontrados a un proxy (ej. Burp) |
+| `-sni` | Especifica el SNI de TLS (no usa FUZZ) |
+| `-timeout` | Tiempo máximo de espera por petición en segundos (defecto: 10) |
+| `-u` | URL objetivo (usa FUZZ para marcar dónde fuzzear) |
+| `-x` | Proxy HTTP o SOCKS5 para enrutar las peticiones |
+
+## OPCIONES GENERALES
+
+| Flag | Explicación |
+|------|-------------|
+| `-V` | Muestra la versión de ffuf |
+| `-ac` | Calibra automáticamente filtros para detectar falsos positivos |
+| `-acc` | Texto personalizado para la calibración automática |
+| `-ach` | Calibración automática por cada host por separado |
+| `-ack` | Palabra clave para la calibración automática (defecto: FUZZ) |
+| `-acs` | Estrategias personalizadas para calibración automática |
+| `-c` | Colorea la salida en terminal |
+| `-config` | Carga opciones desde un archivo de configuración |
+| `-json` | Muestra los resultados en formato JSON |
+| `-maxtime` | Tiempo máximo total de ejecución en segundos |
+| `-maxtime-job` | Tiempo máximo por cada trabajo en segundos |
+| `-noninteractive` | Desactiva la consola interactiva (útil para scripts) |
+| `-p` | Delay entre peticiones (fijo: "0.1" o aleatorio: "0.1-2.0") |
+| `-rate` | Límite de peticiones por segundo |
+| `-s` | Modo silencioso: solo muestra resultados, sin progreso |
+| `-sa` | Para al encontrar cualquier tipo de error |
+| `-scraperfile` | Archivo con reglas de scraping personalizadas |
+| `-scrapers` | Grupos de scraping activos (defecto: todos) |
+| `-se` | Para si detecta errores esporádicos |
+| `-search` | Busca un payload guardado del historial de ffuf |
+| `-sf` | Para si más del 95% de respuestas son 403 |
+| `-t` | Número de hilos concurrentes (defecto: 40, más hilos = más rápido) |
+| `-v` | Modo verbose: muestra URL completa y redirecciones en resultados |
+
+## OPCIONES DE MATCH (QUÉ MOSTRAR)
+
+| Flag | Explicación |
+|------|-------------|
+| `-mc` | Códigos de estado HTTP que quieres mostrar (defecto: 200-299,301,302,307,401,403,405,500) |
+| `-ml` | Mostrar solo respuestas con X líneas |
+| `-mmode` | Operador lógico entre filtros: "and" u "or" (defecto: or) |
+| `-mr` | Mostrar solo respuestas que coincidan con una expresión regular |
+| `-ms` | Mostrar solo respuestas con un tamaño específico |
+| `-mt` | Filtrar por tiempo de respuesta (mayor/menor que X ms) |
+| `-mw` | Mostrar solo respuestas con X palabras |
+
+## OPCIONES DE FILTRO (QUÉ OCULTAR)
+
+| Flag | Explicación |
+|------|-------------|
+| `-fc` | Ocultar respuestas con ciertos códigos de estado HTTP |
+| `-fl` | Ocultar respuestas con X líneas |
+| `-fmode` | Operador lógico entre filtros: "and" u "or" (defecto: or) |
+| `-fr` | Ocultar respuestas que coincidan con una expresión regular |
+| `-fs` | Ocultar respuestas con un tamaño específico (útil para quitar páginas de error) |
+| `-ft` | Ocultar por tiempo de respuesta (mayor/menor que X ms) |
+| `-fw` | Ocultar respuestas con X palabras |
+
+## OPCIONES DE ENTRADA
+
+| Flag | Explicación |
+|------|-------------|
+| `-D` | Modo compatibilidad con DirSearch (se usa con -e) |
+| `-e` | Extensiones de archivo a probar (ej: `.php,.txt,.bak`) |
+| `-enc` | Codificadores para las palabras clave (ej: FUZZ:urlencode) |
+| `-ic` | Ignora comentarios en la wordlist (líneas que empiezan con #) |
+| `-input-cmd` | Genera entradas dinámicamente ejecutando un comando (sustituye a -w) |
+| `-input-num` | Número de entradas a generar cuando usas --input-cmd |
+| `-input-shell` | Shell a usar para ejecutar el comando de entrada |
+| `-mode` | Modo con múltiples wordlists: clusterbomb, pitchfork, sniper |
+| `-request` | Archivo con una petición HTTP cruda para fuzzear |
+| `-request-proto` | Protocolo para la petición cruda (defecto: https) |
+| `-w` | Ruta de la wordlist (puedes asignarle una palabra clave: `/ruta:KEYWORD`) |
+
+## OPCIONES DE SALIDA
+
+| Flag | Explicación |
+|------|-------------|
+| `-debug-log` | Guarda logs internos en un archivo |
+| `-o` | Archivo de salida para guardar los resultados |
+| `-od` | Carpeta donde guardar los resultados individuales |
+| `-of` | Formato del archivo de salida: json, ejson, html, md, csv, ecsv |
+| `-or` | No crea el archivo de salida si no hay resultados |
+
+## EJEMPLOS DE USO
+
+```
+# Fuzzing básico de directorios
+ffuf -w wordlist.txt -u https://ejemplo.com/FUZZ -mc all -fs 42 -c -v
+
+# Fuzzing de cabecera Host
+ffuf -w hosts.txt -u https://ejemplo.com/ -H "Host: FUZZ" -mc 200
+
+# Fuzzing de JSON en POST
+ffuf -w entradas.txt -u https://ejemplo.com/ -X POST -H "Content-Type: application/json" \
+  -d '{"name": "FUZZ", "key": "value"}' -fr "error"
+
+# Fuzzing con múltiples wordlists
+ffuf -w params.txt:PARAM -w values.txt:VAL -u https://ejemplo.com/?PARAM=VAL -mr "VAL" -c
+```

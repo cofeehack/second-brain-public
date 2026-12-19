@@ -1,0 +1,1 @@
+Para más detalles sobre las medidas de mitigación de SSRF, consulta la [Hoja de Referencia para la Prevención de SSRF de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) .

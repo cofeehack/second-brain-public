@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Listener Generator</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a1628;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: #0f1d35;
+            border: 1px solid rgba(59,130,246,0.15);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 svg { color: #60a5fa; }
+        .config-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .config-row label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .config-row input {
+            padding: 10px 14px;
+            font-size: .95rem;
+            color: #e2e8f0;
+            background: #1a2d4a;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            outline: none;
+            width: 160px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            text-align: center;
+            transition: border-color .2s;
+        }
+        .config-row input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .config-row input::placeholder { color: #64748b; font-family: -apple-system, sans-serif; }
+        .config-row .sep { color: #64748b; font-weight: 700; font-size: 1.1rem; }
+        .btn-inc {
+            padding: 10px 14px;
+            font-size: .82rem;
+            font-weight: 700;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            background: #1a2d4a;
+            color: #60a5fa;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+        }
+        .btn-inc:hover { background: #3b82f6; color: #fff; }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 8px 16px;
+            font-size: .78rem;
+            font-weight: 600;
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 8px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+        }
+        .tab:hover { border-color: #3b82f6; color: #e2e8f0; }
+        .tab.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #fff;
+        }
+        .code-box {
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        .code-box pre {
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: .85rem;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+            margin: 0;
+            padding-right: 80px;
+        }
+        .code-box pre .hl-port { color: #60a5fa; font-weight: 700; }
+        .code-box pre .hl-warning { color: #ef4444; font-weight: 700; }
+        .btn-copy {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 6px 14px;
+            font-size: .72rem;
+            font-weight: 600;
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 6px;
+            background: #1a2d4a;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-copy:hover { border-color: #3b82f6; color: #60a5fa; }
+        .btn-copy.copied { border-color: #22c55e; color: #22c55e; }
+        .btn-copy svg { width: 12px; height: 12px; }
+        .warning {
+            font-size: .78rem;
+            color: #ef4444;
+            font-weight: 600;
+            margin-bottom: 16px;
+            min-height: 20px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f1d35;
+            border: 1px solid rgba(59,130,246,0.3);
+            color: #e2e8f0;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: .82rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            Listener
+        </h1>
+
+        <div class="config-row">
+            <label>IP</label>
+            <input type="text" id="ipInput" placeholder="0.0.0.0" value="0.0.0.0">
+            <span class="sep">:</span>
+            <label>Puerto</label>
+            <input type="text" id="portInput" placeholder="4444" value="4444">
+            <button class="btn-inc" id="incBtn" title="Incrementar puerto en 1">+1</button>
+        </div>
+
+        <div class="tabs" id="tabContainer">
+            <button class="tab" data-idx="0">nc</button>
+            <button class="tab active" data-idx="1">rlwrap nc</button>
+            <button class="tab" data-idx="2">pwncat</button>
+            <button class="tab" data-idx="3">ncat (SSL)</button>
+            <button class="tab" data-idx="4">socat (TTY)</button>
+            <button class="tab" data-idx="5">socat</button>
+        </div>
+
+        <div class="code-box">
+            <pre id="commandDisplay">rlwrap nc -nlvp <span class="hl-port">4444</span></pre>
+            <button class="btn-copy" id="copyBtn"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copiar</button>
+        </div>
+
+        <div class="warning" id="warning"></div>
+    </div>
+
+    <div class="toast" id="toast">¡Copiado al portapapeles!</div>
+
+    <script>
+        const commands = [
+            'nc -nlvp {port}',
+            'rlwrap nc -nlvp {port}',
+            'python3 -m pwncat -lp {port}',
+            'ncat -nlvp {port} --ssl',
+            'socat -d -d file:`tty`,raw,echo=0 TCP-LISTEN:{port}',
+            'socat -d -d TCP-LISTEN:{port} STDOUT'
+        ];
+
+        let activeTab = 1;
+        const ipInput = document.getElementById('ipInput');
+        const portInput = document.getElementById('portInput');
+        const incBtn = document.getElementById('incBtn');
+        const tabContainer = document.getElementById('tabContainer');
+        const commandDisplay = document.getElementById('commandDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+        const warning = document.getElementById('warning');
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        function getPort() { return Number(portInput.value) || Number(portInput.placeholder); }
+        function getIP() { return ipInput.value || ipInput.placeholder; }
+
+        function update() {
+            const port = getPort();
+            const cmd = commands[activeTab];
+            let display = cmd.replace('{port}', port);
+
+            if (port < 1024) {
+                warning.textContent = '⚠ Puerto privilegiado — requiere sudo';
+                display = display.replace(/^(rlwrap\s+)?/, '$&sudo ');
+            } else {
+                warning.textContent = '';
+            }
+
+            commandDisplay.innerHTML = display.replace(/(\d+)$/, '<span class="hl-port">$1</span>');
+        }
+
+        function showToast() {
+            clearTimeout(toastTimeout);
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 1500);
+        }
+
+        function copy() {
+            const text = commandDisplay.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.classList.add('copied');
+                    setTimeout(() => copyBtn.classList.remove('copied'), 1500);
+                    showToast();
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                copyBtn.classList.add('copied');
+                setTimeout(() => copyBtn.classList.remove('copied'), 1500);
+                showToast();
+            }
+        }
+
+        tabContainer.addEventListener('click', function(e) {
+            const tab = e.target.closest('.tab');
+            if (!tab) return;
+            tabContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeTab = Number(tab.dataset.idx);
+            update();
+        });
+
+        ipInput.addEventListener('input', update);
+        portInput.addEventListener('input', update);
+        incBtn.addEventListener('click', function() {
+            portInput.value = getPort() + 1;
+            update();
+        });
+        copyBtn.addEventListener('click', copy);
+
+        update();
+    </script>
+</body>
+</html>

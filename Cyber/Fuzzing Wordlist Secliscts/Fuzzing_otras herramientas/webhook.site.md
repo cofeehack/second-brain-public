@@ -1,0 +1,1 @@
+***Su función principal es permitirte inspeccionar, depurar y probar solicitudes HTTP (como Webhooks) en tiempo real.***

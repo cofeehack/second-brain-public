@@ -1,0 +1,1 @@
+Esta herramienta obtiene URLs alojadas en la **way back machine**, lo cual viene muy bien si el fuzzing directo resulta en un bloqueo de IP por parte de algun WAF como el de Cloudflare, o si el Google Dorking no devuelve nada [https://github.com/tomnomnom/waybackurls](https://github.com/tomnomnom/waybackurls "https://github.com/tomnomnom/waybackurls")
